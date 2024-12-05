@@ -19,7 +19,7 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 print(f"Using device: {device}")
 
 # Paths
-BASE_DIR = "C:/Users/erikf/Desktop/Bot_7"
+BASE_DIR = "D:/Bot_7"
 tokenizer_path = os.path.join(BASE_DIR, "tokenizer.json")
 save_dir = BASE_DIR
 os.makedirs(save_dir, exist_ok=True)
@@ -31,12 +31,12 @@ DATASET_CHECKPOINT = os.path.join("D:/huggingface", "dataset_checkpoint.pkl")
 vocab_size = 52000
 embedding_dim = 512
 hidden_dim = 1024
-num_heads = 16
-num_layers = 24
+num_heads = 64
+num_layers = 36
 seq_length = 2048
-batch_size = 4
-epochs = 10
-learning_rate = 3e-4
+batch_size = 1
+epochs = 17
+learning_rate = 1e-4
 
 # Load Tokenizer
 print("Loading tokenizer...")
@@ -100,10 +100,6 @@ class TextDataset(Dataset):
     def __len__(self):
         return len(self.data)
 
-# Load Dataset
-dataset = TextDataset(tokenizer, seq_length)
-data_loader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
-
 # Define Model
 class SimpleTransformer(nn.Module):
     def __init__(self, vocab_size, embedding_dim, hidden_dim, num_heads, num_layers, seq_length):
@@ -132,14 +128,42 @@ print("Initializing model...")
 model = SimpleTransformer(vocab_size, embedding_dim, hidden_dim, num_heads, num_layers, seq_length).to(device)
 print("Model initialized successfully!")
 
-# Training Loop
+# Load Dataset
+dataset = TextDataset(tokenizer, seq_length)
+data_loader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
+
+# Checkpoint Resuming Logic
+checkpoint_files = sorted(
+    [f for f in os.listdir(save_dir) if f.startswith('checkpoint-v2-epoch_') and f.endswith('.pth')],
+    key=lambda x: int(x.split('_')[-1].split('.')[0])
+)
+
+# Initialize training parameters
+start_epoch = 0
+best_loss = float('inf')
+
+# Optimizer and Scheduler Setup
 optimizer = optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=0.01)
 scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
 criterion = nn.CrossEntropyLoss(ignore_index=tokenizer.pad_token_id)
 
+# Resume from last checkpoint if available
+if checkpoint_files:
+    latest_checkpoint = os.path.join(save_dir, checkpoint_files[-1])
+    print(f"Loading checkpoint from {latest_checkpoint}")
+    checkpoint = torch.load(latest_checkpoint)
+    
+    model.load_state_dict(checkpoint['model_state_dict'])
+    optimizer.load_state_dict(checkpoint['optimizer_state_dict'])
+    start_epoch = checkpoint['epoch']
+    best_loss = checkpoint.get('best_loss', float('inf'))
+    
+    print(f"Resuming training from epoch {start_epoch + 1}")
+    print(f"Previous best loss: {best_loss:.4f}")
+
+# Training Loop
 print("Starting training...")
-best_loss = float('inf')
-for epoch in range(epochs):
+for epoch in range(start_epoch, epochs):
     model.train()
     total_loss = 0
     progress_bar = tqdm(data_loader, desc=f"Epoch {epoch+1}/{epochs}")
@@ -175,19 +199,23 @@ for epoch in range(epochs):
         best_loss = avg_loss
         torch.save(model.state_dict(), os.path.join(save_dir, "best_model.pth"))
     
-    # Save checkpoint every epoch
-    torch.save({
-        'epoch': epoch,
-        'model_state_dict': model.state_dict(),
-        'optimizer_state_dict': optimizer.state_dict(),
-        'loss': avg_loss,
-    }, os.path.join(save_dir, f"checkpoint_epoch_{epoch+1}.pth"))
+    # Save checkpoint every epoch with checkpoint-v2 naming
+    try:
+        torch.save({
+            'epoch': epoch + 1,
+            'model_state_dict': model.state_dict(),
+            'optimizer_state_dict': optimizer.state_dict(),
+            'loss': avg_loss,
+            'best_loss': best_loss,
+        }, os.path.join(save_dir, f"checkpoint-v2-epoch_{epoch+1}.pth"))
+    except Exception as e:
+        print(f"Error saving checkpoint: {e}")
     
     scheduler.step()
 
 print(f"Training completed! Best loss: {best_loss:.4f}")
 
-# Save Model
+# Save Final Model
 model_save_path = os.path.join(save_dir, "trained_model.pth")
 torch.save(model.state_dict(), model_save_path)
 print(f"Model saved to {model_save_path}")
