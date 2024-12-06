@@ -1,0 +1,79 @@
+Project Overview: Custom English Conversational AI Model
+
+Architectural Foundation
+
+
+Decoder-Only Transformer Architecture
+13-20 billion parameters
+32-40 layers
+Large hidden dimensions (4096-5120)
+32-64 attention heads
+Designed for flexible, knowledge-rich conversation
+
+
+Computational Resources
+
+
+Two NVIDIA L40 GPUs or H100 SXM
+Enables training of a sophisticated, large-scale model
+Supports distributed, high-performance training
+
+
+Development Environment
+
+
+Python 3.10
+Core Libraries:
+
+PyTorch (deep learning framework)
+Hugging Face Transformers
+DeepSpeed (distributed training)
+SentencePiece (tokenization)
+
+
+
+
+Data Strategy
+Target: English-only model
+Data Sources:
+
+
+Knowledge Repositories:
+
+Wikipedia
+Academic databases
+Project Gutenberg
+Scholarly archives
+
+
+Conversational Sources:
+
+Reddit threads
+Stack Exchange dialogues
+Professional forums
+Academic discussion archives
+
+
+
+Data Processing Focus:
+
+High-quality text collection
+Deduplication
+Ethical data handling
+Balanced representation
+
+
+Unique Characteristics
+
+
+Built entirely from scratch
+Custom architecture
+Emphasis on knowledge integration with conversational ability
+Leveraging cutting-edge computational resources
+
+Next Critical Steps:
+
+Implement SentencePiece tokenizer
+Design custom model architecture
+Set up data collection and preprocessing pipeline
+Develop training infrastructure
