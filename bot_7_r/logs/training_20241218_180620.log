@@ -1,0 +1,11 @@
+2024-12-18 18:07:05,756 - INFO - Total dataset files found: 1024
+2024-12-18 18:07:05,771 - INFO - Starting Epoch 1/3
+2024-12-18 18:07:05,771 - INFO - Using cached preprocessed file: D:\Bot_7_r\Preprocessed_files\preprocessed_c4-train.00000-of-01024.json.pt
+2024-12-18 18:07:05,771 - INFO - Using cached preprocessed file: D:\Bot_7_r\Preprocessed_files\preprocessed_c4-train.00001-of-01024.json.pt
+2024-12-18 18:07:05,771 - INFO - Using cached preprocessed file: D:\Bot_7_r\Preprocessed_files\preprocessed_c4-train.00002-of-01024.json.pt
+2024-12-18 18:07:05,771 - INFO - Using cached preprocessed file: D:\Bot_7_r\Preprocessed_files\preprocessed_c4-train.00003-of-01024.json.pt
+2024-12-18 18:07:05,771 - INFO - Using cached preprocessed file: D:\Bot_7_r\Preprocessed_files\preprocessed_c4-train.00004-of-01024.json.pt
+2024-12-18 18:08:03,529 - ERROR - Error training on D:\Bot_7_r\Preprocessed_files\preprocessed_c4-train.00000-of-01024.json.pt: 'tuple' object has no attribute 'loss'
+2024-12-18 18:09:05,835 - ERROR - Error training on D:\Bot_7_r\Preprocessed_files\preprocessed_c4-train.00001-of-01024.json.pt: 'tuple' object has no attribute 'loss'
+2024-12-18 18:09:53,134 - ERROR - Error training on D:\Bot_7_r\Preprocessed_files\preprocessed_c4-train.00002-of-01024.json.pt: 'tuple' object has no attribute 'loss'
+2024-12-18 18:10:53,516 - ERROR - Error training on D:\Bot_7_r\Preprocessed_files\preprocessed_c4-train.00003-of-01024.json.pt: 'tuple' object has no attribute 'loss'
